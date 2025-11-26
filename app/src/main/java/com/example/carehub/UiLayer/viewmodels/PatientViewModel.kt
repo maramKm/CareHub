@@ -40,6 +40,10 @@ class PatientViewModel @Inject constructor(
     private val _doctors = MutableStateFlow<List<Doctor>>(emptyList())
     val doctors: StateFlow<List<Doctor>> = _doctors
 
+    private val _selectedService = MutableStateFlow<Service?>(null)
+    val selectedService: StateFlow<Service?> = _selectedService
+
+
     // Load all available services
     fun loadServices() {
         viewModelScope.launch {
@@ -53,6 +57,17 @@ class PatientViewModel @Inject constructor(
             }
         }
     }
+
+    fun loadServiceById(serviceId: String) {
+        viewModelScope.launch {
+            try {
+                _selectedService.value = repository.getServiceById(serviceId)
+            } catch (e: Exception) {
+                _error.value = e.localizedMessage
+            }
+        }
+    }
+
 
     fun loadDoctorsForService(serviceId: String) {
         viewModelScope.launch {

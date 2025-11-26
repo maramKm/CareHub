@@ -145,8 +145,9 @@ fun AppNavGraph(start: String = Route.Login.route) {
                 patientId = patientId,
                 serviceId = serviceId,
                 onAppointmentBooked = {
-                    navController.navigate("appointments_tab") {
-                        popUpTo(Route.PatientHome.route)
+                    // ✅ CORRECTION: Naviguer vers PatientHome et laisser le bottomNav gérer le reste
+                    navController.navigate(Route.PatientHome.route) {
+                        popUpTo(Route.PatientHome.route) { inclusive = true }
                     }
                 }
             )
@@ -268,12 +269,14 @@ fun DoctorMainScreen(navController: androidx.navigation.NavHostController) {
     }
 }
 
-// ============================================
 // PATIENT MAIN SCREEN WITH BOTTOM NAVIGATION
 // ============================================
 
 @Composable
-fun PatientMainScreen(navController: androidx.navigation.NavHostController) {
+fun PatientMainScreen(
+    navController: androidx.navigation.NavHostController,
+    startDestination: String = "services_tab"  // ✅ Paramètre pour contrôler le tab initial
+) {
     val bottomNavController = rememberNavController()
     val vm: PatientViewModel = hiltViewModel()
     val patientId = vm.currentUserId ?: ""
@@ -336,7 +339,7 @@ fun PatientMainScreen(navController: androidx.navigation.NavHostController) {
     ) { innerPadding ->
         NavHost(
             navController = bottomNavController,
-            startDestination = "services_tab",
+            startDestination = startDestination,  // ✅ Utiliser le paramètre
             modifier = Modifier.padding(innerPadding)
         ) {
             // Services Tab

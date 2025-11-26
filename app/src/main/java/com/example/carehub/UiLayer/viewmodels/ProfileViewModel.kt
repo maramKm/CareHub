@@ -13,7 +13,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    private val repository: ProfileRepository
+    private val repository: ProfileRepository,
+    private val authRepository: com.example.carehub.domain.repositories.AuthRepository
 ) : ViewModel() {
 
     private val _user = MutableStateFlow<User?>(null)
@@ -21,35 +22,59 @@ class ProfileViewModel @Inject constructor(
 
     fun loadUser(uid: String) {
         viewModelScope.launch {
-            _user.value = repository.getUserProfile(uid)
+            try {
+                val loaded = repository.getUserProfile(uid)
+                // defensive: if repository returned object without uid, set it
+                val userWithUid = if (loaded?.uid.isNullOrBlank()) {
+                    loaded?.copy(uid = uid)
+                } else loaded
+
+                _user.value = userWithUid
+                android.util.Log.d("ProfileViewModel", "loadUser: loaded uid=${userWithUid?.uid}")
+            } catch (e: Exception) {
+                android.util.Log.e("ProfileViewModel", "loadUser error", e)
+                _user.value = null
+            }
         }
     }
 
     fun updatePatient(user: User, photoBase64: String) {
         viewModelScope.launch {
+            val uidToUse = user.uid.takeIf { it.isNotBlank() } ?: authRepository.currentUid()
+            if (uidToUse.isNullOrBlank()) {
+                android.util.Log.e("ProfileViewModel", "updatePatient: User UID is BLANK")
+                return@launch
+            }
+
             repository.updatePatientProfile(
-                uid = user.uid,
+                uid = uidToUse,
                 displayName = user.displayName,
                 age = user.age ?: 0,
                 gender = user.gender ?: "",
                 medicalHistory = user.medicalHistory ?: emptyList(),
                 photoBase64 = photoBase64
             )
-            loadUser(user.uid)
+            loadUser(uidToUse)
         }
     }
 
     fun updateDoctor(user: User, photoBase64: String) {
         viewModelScope.launch {
+            val uidToUse = user.uid.takeIf { it.isNotBlank() } ?: authRepository.currentUid()
+            if (uidToUse.isNullOrBlank()) {
+                android.util.Log.e("ProfileViewModel", "updateDoctor: User UID is BLANK")
+                return@launch
+            }
+
             repository.updateDoctorProfile(
-                uid = user.uid,
+                uid = uidToUse,
                 displayName = user.displayName,
                 specialties = user.specialties,
                 bio = user.bio,
                 phone = user.phone,
                 photoBase64 = photoBase64
             )
-            loadUser(user.uid)
+            loadUser(uidToUse)
         }
     }
 }

@@ -152,6 +152,7 @@ class FirestoreService @Inject constructor(
             val doctorName = doctorDoc.getString("displayName") ?: ""
 
             val serviceWithDoctor = service.copy(
+                doctorId = service.doctorId,
                 doctorName = doctorName,
                 createdAt = System.currentTimeMillis()
             )
@@ -175,7 +176,8 @@ class FirestoreService @Inject constructor(
                     "description", service.description,
                     "category", service.category,
                     "price", service.price,
-                    "imageBase64", service.imageBase64 ?: ""
+                    "imageBase64", service.imageBase64 ?: "",
+                    "doctorId", service.doctorId
                 )
                 .await()
 

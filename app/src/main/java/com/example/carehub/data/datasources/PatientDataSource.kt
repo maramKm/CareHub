@@ -25,6 +25,7 @@ class PatientDataSource @Inject constructor(
         return snap.toObject(Service::class.java)?.copy(id = snap.id)
     }
 
+
     // Doctors
     suspend fun getDoctorById(doctorId: String): Doctor? {
         val snap = firestore.collection("users").document(doctorId).get().await()
@@ -36,13 +37,17 @@ class PatientDataSource @Inject constructor(
         val docRef = firestore.collection("appointments").document()
         val map = mapOf(
             "patientId" to appointment.patientId,
+            "patientName" to appointment.patientName,
             "doctorId" to appointment.doctorId,
+            "doctorName" to appointment.doctorName,
             "serviceId" to appointment.serviceId,
+            "serviceName" to appointment.serviceName,
             "dateTime" to appointment.dateTime,
             "status" to appointment.status,
             "message" to appointment.message,
             "createdAt" to FieldValue.serverTimestamp()
         )
+
         docRef.set(map).await()
         val snap = docRef.get().await()
         return snap.toObject(Appointment::class.java)!!.copy(id = docRef.id)
@@ -52,7 +57,16 @@ class PatientDataSource @Inject constructor(
         val snap = firestore.collection("appointments")
             .whereEqualTo("patientId", patientId)
             .get().await()
-        return snap.documents.mapNotNull { it.toObject(Appointment::class.java)?.copy(id = it.id) }
+        return snap.documents.mapNotNull { doc ->
+            val appt = doc.toObject(Appointment::class.java) ?: return@mapNotNull null
+
+            appt.copy(
+                id = doc.id,
+                createdAt = (doc.getTimestamp("createdAt")?.toDate() ?: appt.createdAt),
+                dateTime = (doc.getTimestamp("dateTime")?.toDate() ?: appt.dateTime)
+            )
+        }
+
     }
 
     suspend fun getAppointmentsForDoctor(doctorId: String): List<Appointment> {

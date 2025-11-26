@@ -10,8 +10,12 @@ class ProfileRepositoryImpl @Inject constructor(
 ) : ProfileRepository {
 
     override suspend fun getUserProfile(uid: String): User {
+        if (uid.isBlank()) {
+            throw IllegalArgumentException("UID cannot be empty")
+        }
+
         return firestoreService.getUser(uid)
-            ?: throw Exception("User not found")
+            ?: throw Exception("User not found in Firestore for uid=$uid")
     }
 
     override suspend fun updatePatientProfile(
@@ -22,7 +26,10 @@ class ProfileRepositoryImpl @Inject constructor(
         medicalHistory: List<String>,
         photoBase64: String
     ): User {
-        // Perform the update (returns Unit)
+        if (uid.isBlank()) {
+            throw IllegalArgumentException("UID cannot be empty")
+        }
+
         firestoreService.updatePatient(
             uid = uid,
             displayName = displayName,
@@ -31,7 +38,8 @@ class ProfileRepositoryImpl @Inject constructor(
             medicalHistory = medicalHistory,
             photoBase64 = photoBase64
         )
-        // Then fetch and return the updated user
+
+        // Always return the newly updated user
         return getUserProfile(uid)
     }
 
@@ -43,7 +51,10 @@ class ProfileRepositoryImpl @Inject constructor(
         phone: String,
         photoBase64: String
     ): User {
-        // Perform the update (returns Unit)
+        if (uid.isBlank()) {
+            throw IllegalArgumentException("UID cannot be empty")
+        }
+
         firestoreService.updateDoctor(
             uid = uid,
             displayName = displayName,
@@ -52,7 +63,7 @@ class ProfileRepositoryImpl @Inject constructor(
             phone = phone,
             photoBase64 = photoBase64
         )
-        // Then fetch and return the updated user
+
         return getUserProfile(uid)
     }
 }
