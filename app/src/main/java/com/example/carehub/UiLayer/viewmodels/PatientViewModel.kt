@@ -11,6 +11,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import java.util.Date
 import javax.inject.Inject
 
 @HiltViewModel
@@ -58,12 +59,22 @@ class PatientViewModel @Inject constructor(
         }
     }
 
+    fun getServiceById(serviceId: String) = repository.getServiceByIdAsFlow(serviceId)
+
+
+    // ✅ FIXED: This function properly loads the service
     fun loadServiceById(serviceId: String) {
         viewModelScope.launch {
+            _loading.value = true
             try {
-                _selectedService.value = repository.getServiceById(serviceId)
+                val service = repository.getServiceById(serviceId)
+                _selectedService.value = service
+                _error.value = if (service == null) "Service not found" else null
             } catch (e: Exception) {
-                _error.value = e.localizedMessage
+                _error.value = e.localizedMessage ?: "Failed to load service"
+                _selectedService.value = null
+            } finally {
+                _loading.value = false
             }
         }
     }
@@ -106,15 +117,16 @@ class PatientViewModel @Inject constructor(
         }
     }
 
+    // ✅ SIMPLIFIED: Removed confirmAppointment - no longer needed
     fun createAppointment(appointment: Appointment, onSuccess: (Appointment) -> Unit) {
         viewModelScope.launch {
             _loading.value = true
             try {
                 val newAppointment = repository.createAppointment(appointment)
                 onSuccess(newAppointment)
-                loadAppointments() // refresh using currentUserId
+                loadAppointments() // Refresh appointments list
             } catch (e: Exception) {
-                _error.value = e.localizedMessage
+                _error.value = e.localizedMessage ?: "Failed to create appointment"
             } finally {
                 _loading.value = false
             }

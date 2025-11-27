@@ -38,7 +38,7 @@ import com.example.carehub.UiLayer.viewmodels.AuthUiState
 fun LoginScreen(
     onLogin: (String, String) -> Unit,
     onNavigateToRegister: () -> Unit,
-    uiState: AuthUiState
+    uiState: AuthUiState,
 ) {
 
     var email by remember { mutableStateOf("") }

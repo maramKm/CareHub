@@ -118,7 +118,7 @@ fun AppNavGraph(start: String = Route.Login.route) {
             PatientMainScreen(navController = navController)
         }
 
-        // DOCTOR DETAIL
+        // DOCTOR DETAIL (Optional - for viewing doctor profile from appointments)
         composable(
             route = Route.DoctorDetail.route,
             arguments = listOf(navArgument("doctorId") { type = NavType.StringType })
@@ -126,34 +126,37 @@ fun AppNavGraph(start: String = Route.Login.route) {
             val doctorId = backStackEntry.arguments?.getString("doctorId") ?: ""
             DoctorDetailScreen(
                 doctorId = doctorId,
-                onBookAppointment = { docId ->
-                    navController.navigate(Route.BookAppointment.createRoute(docId))
+                onBookAppointment = { serviceId ->
+                    // This should receive serviceId, not doctorId
+                    navController.navigate(Route.BookAppointment.createRoute(serviceId))
                 }
             )
         }
 
-        // BOOK APPOINTMENT
+        // BOOK APPOINTMENT - SIMPLIFIED
         composable(
             route = Route.BookAppointment.route,
             arguments = listOf(navArgument("serviceId") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val serviceId = backStackEntry.arguments?.getString("serviceId") ?: ""
-            val vm: PatientViewModel = hiltViewModel()
-            val patientId = vm.currentUserId ?: ""
+        ) { entry ->
+
+            val serviceId = entry.arguments?.getString("serviceId") ?: ""
 
             BookAppointmentScreen(
-                patientId = patientId,
+                patientId = "", // VM will get it from auth
                 serviceId = serviceId,
                 onAppointmentBooked = {
-                    // ✅ CORRECTION: Naviguer vers PatientHome et laisser le bottomNav gérer le reste
+                    // Navigate back to PatientHome
                     navController.navigate(Route.PatientHome.route) {
                         popUpTo(Route.PatientHome.route) { inclusive = true }
                     }
                 }
             )
         }
+
     }
 }
+
+
 
 // ============================================
 // DOCTOR MAIN SCREEN WITH BOTTOM NAVIGATION
@@ -169,7 +172,6 @@ fun DoctorMainScreen(navController: androidx.navigation.NavHostController) {
                 val navBackStackEntry by bottomNavController.currentBackStackEntryAsState()
                 val currentDestination = navBackStackEntry?.destination
 
-                // Dashboard Tab
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.Home, contentDescription = "Dashboard") },
                     label = { Text("Dashboard") },
@@ -185,7 +187,6 @@ fun DoctorMainScreen(navController: androidx.navigation.NavHostController) {
                     }
                 )
 
-                // Appointments Tab
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.CalendarToday, contentDescription = "Appointments") },
                     label = { Text("Appointments") },
@@ -201,7 +202,6 @@ fun DoctorMainScreen(navController: androidx.navigation.NavHostController) {
                     }
                 )
 
-                // Services Tab
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.MedicalServices, contentDescription = "Services") },
                     label = { Text("Services") },
@@ -217,7 +217,6 @@ fun DoctorMainScreen(navController: androidx.navigation.NavHostController) {
                     }
                 )
 
-                // Profile Tab
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.Person, contentDescription = "Profile") },
                     label = { Text("Profile") },
@@ -240,22 +239,18 @@ fun DoctorMainScreen(navController: androidx.navigation.NavHostController) {
             startDestination = "doctor_dashboard_tab",
             modifier = Modifier.padding(innerPadding)
         ) {
-            // Dashboard Tab
             composable("doctor_dashboard_tab") {
                 DoctorHomeScreen()
             }
 
-            // Appointments Tab
             composable("doctor_appointments_tab") {
                 DoctorAppointmentsScreen()
             }
 
-            // Services Tab
             composable("doctor_services_tab") {
                 DoctorServicesScreen()
             }
 
-            // Profile Tab
             composable("doctor_profile_tab") {
                 ProfileScreen(
                     onLogout = {
@@ -269,13 +264,13 @@ fun DoctorMainScreen(navController: androidx.navigation.NavHostController) {
     }
 }
 
+// ============================================
 // PATIENT MAIN SCREEN WITH BOTTOM NAVIGATION
 // ============================================
 
 @Composable
 fun PatientMainScreen(
-    navController: androidx.navigation.NavHostController,
-    startDestination: String = "services_tab"  // ✅ Paramètre pour contrôler le tab initial
+    navController: androidx.navigation.NavHostController
 ) {
     val bottomNavController = rememberNavController()
     val vm: PatientViewModel = hiltViewModel()
@@ -287,7 +282,6 @@ fun PatientMainScreen(
                 val navBackStackEntry by bottomNavController.currentBackStackEntryAsState()
                 val currentDestination = navBackStackEntry?.destination
 
-                // Services Tab
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.Home, contentDescription = "Services") },
                     label = { Text("Services") },
@@ -303,7 +297,6 @@ fun PatientMainScreen(
                     }
                 )
 
-                // Appointments Tab
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.CalendarToday, contentDescription = "Appointments") },
                     label = { Text("Appointments") },
@@ -319,7 +312,6 @@ fun PatientMainScreen(
                     }
                 )
 
-                // Profile Tab
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.Person, contentDescription = "Profile") },
                     label = { Text("Profile") },
@@ -339,15 +331,16 @@ fun PatientMainScreen(
     ) { innerPadding ->
         NavHost(
             navController = bottomNavController,
-            startDestination = startDestination,  // ✅ Utiliser le paramètre
+            startDestination = "services_tab",
             modifier = Modifier.padding(innerPadding)
         ) {
-            // Services Tab
+            // ✅ Services Tab - Navigate to BookAppointment with serviceId
             composable("services_tab") {
                 PatientHomeScreen(
                     patientId = patientId,
-                    onSelectDoctor = { doctorId ->
-                        navController.navigate(Route.DoctorDetail.createRoute(doctorId))
+                    onSelectService = { serviceId ->
+                        // Navigate directly to BookAppointment with serviceId
+                        navController.navigate(Route.BookAppointment.createRoute(serviceId))
                     }
                 )
             }
@@ -357,6 +350,7 @@ fun PatientMainScreen(
                 AppointmentsScreen(
                     patientId = patientId,
                     onViewDoctor = { doctorId ->
+                        // Navigate to doctor profile
                         navController.navigate(Route.DoctorDetail.createRoute(doctorId))
                     }
                 )

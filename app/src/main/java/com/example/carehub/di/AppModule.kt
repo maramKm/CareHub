@@ -22,13 +22,27 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
-    @Provides @Singleton fun provideFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
-    @Provides @Singleton fun provideFirestore(): FirebaseFirestore = FirebaseFirestore.getInstance()
 
-    @Provides @Singleton fun provideFirebaseAuthDataSource(auth: FirebaseAuth) = FirebaseAuthDataSource(auth)
+    @Provides
+    @Singleton
+    fun provideFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
 
-    @Provides @Singleton fun provideAuthRepository(authDs: FirebaseAuthDataSource, db: FirebaseFirestore): AuthRepository =
-        AuthRepositoryImpl(authDs, db)
+    @Provides
+    @Singleton
+    fun provideFirestore(): FirebaseFirestore = FirebaseFirestore.getInstance()
+
+    @Provides
+    @Singleton
+    fun provideFirebaseAuthDataSource(
+        auth: FirebaseAuth
+    ) = FirebaseAuthDataSource(auth)
+
+    @Provides
+    @Singleton
+    fun provideAuthRepository(
+        authDs: FirebaseAuthDataSource,
+        db: FirebaseFirestore
+    ): AuthRepository = AuthRepositoryImpl(authDs, db)
 
     @Provides
     @Singleton
@@ -48,6 +62,7 @@ abstract class RepositoryModule {
     ): PatientRepository
 
     @Binds
+    @Singleton
     abstract fun bindDoctorRepository(
         impl: DoctorRepositoryImpl
     ): DoctorRepository
@@ -55,6 +70,6 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindProfileRepository(
-        profileRepositoryImpl: ProfileRepositoryImpl
+        impl: ProfileRepositoryImpl
     ): ProfileRepository
 }
