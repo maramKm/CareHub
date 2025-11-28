@@ -26,6 +26,7 @@ import com.example.carehub.ui.screens.auth.RegisterScreen
 import com.example.carehub.UiLayer.screens.doctor.DoctorHomeScreen
 import com.example.carehub.UiLayer.screens.doctor.DoctorAppointmentsScreen
 import com.example.carehub.UiLayer.screens.doctor.DoctorServicesScreen
+import com.example.carehub.UiLayer.screens.doctor.PatientProfileScreen
 import com.example.carehub.UiLayer.screens.patient.AppointmentsScreen
 import com.example.carehub.UiLayer.screens.patient.BookAppointmentScreen
 import com.example.carehub.UiLayer.screens.patient.DoctorDetailScreen
@@ -36,6 +37,7 @@ import com.example.carehub.UiLayer.screens.profile.ProfileScreen
 @Composable
 fun AppNavGraph(start: String = Route.Login.route) {
     val navController = rememberNavController()
+
 
     NavHost(navController = navController, startDestination = "splash") {
 
@@ -153,6 +155,18 @@ fun AppNavGraph(start: String = Route.Login.route) {
             )
         }
 
+        // PATIENT PROFILE (for doctors to view)
+        composable(
+            route = Route.PatientProfile.route,
+            arguments = listOf(navArgument("patientId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val patientId = backStackEntry.arguments?.getString("patientId") ?: ""
+            PatientProfileScreen(
+                patientId = patientId,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
     }
 }
 
@@ -244,7 +258,11 @@ fun DoctorMainScreen(navController: androidx.navigation.NavHostController) {
             }
 
             composable("doctor_appointments_tab") {
-                DoctorAppointmentsScreen()
+                DoctorAppointmentsScreen(
+                    onViewPatient = { patientId ->
+                        navController.navigate(Route.PatientProfile.createRoute(patientId))
+                    }
+                )
             }
 
             composable("doctor_services_tab") {
@@ -334,7 +352,6 @@ fun PatientMainScreen(
             startDestination = "services_tab",
             modifier = Modifier.padding(innerPadding)
         ) {
-            // ✅ Services Tab - Navigate to BookAppointment with serviceId
             composable("services_tab") {
                 PatientHomeScreen(
                     patientId = patientId,

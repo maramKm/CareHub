@@ -6,6 +6,7 @@ import com.example.carehub.domain.models.Appointment
 import com.example.carehub.domain.models.Service
 import com.example.carehub.domain.repositories.DoctorRepository
 import com.example.carehub.domain.models.DoctorStats
+import com.example.carehub.domain.models.User
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +40,9 @@ class DoctorViewModel @Inject constructor(
 
     private val _successMessage = MutableStateFlow<String?>(null)
     val successMessage: StateFlow<String?> = _successMessage
+
+    private val _selectedPatient = MutableStateFlow<User?>(null)
+    val selectedPatient: StateFlow<User?> = _selectedPatient
 
     fun loadDoctorData() {
         val doctorId = currentUserId ?: return
@@ -157,6 +161,17 @@ class DoctorViewModel @Inject constructor(
             } catch (e: Exception) {
                 _error.value = e.localizedMessage ?: "Failed to load stats"
             }
+        }
+    }
+
+    fun loadPatientById(id: String) {
+        viewModelScope.launch {
+            _loading.value = true
+            _error.value = null
+            val result = repository.getPatientById(id)
+            _selectedPatient.value = result
+            if (result == null) _error.value = "Patient not found"
+            _loading.value = false
         }
     }
 

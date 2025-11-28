@@ -22,6 +22,7 @@ import java.util.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DoctorAppointmentsScreen(
+    onViewPatient: (String) -> Unit = {},
     viewModel: DoctorViewModel = hiltViewModel()
 ) {
     val appointments by viewModel.appointments.collectAsState()
@@ -161,7 +162,8 @@ fun DoctorAppointmentsScreen(
                                 appointment = appointment,
                                 onAccept = { viewModel.updateAppointmentStatus(appointment.id, "accepted") },
                                 onReject = { viewModel.updateAppointmentStatus(appointment.id, "rejected") },
-                                onViewDetails = { showDetailsDialog = appointment }
+                                onViewDetails = { showDetailsDialog = appointment },
+                                onViewPatient = { onViewPatient(appointment.patientId) }
                             )
                         }
                     }
@@ -181,7 +183,8 @@ fun DoctorAppointmentsScreen(
                 onReject = {
                     viewModel.updateAppointmentStatus(appointment.id, "rejected")
                     showDetailsDialog = null
-                }
+                },
+                onViewPatient = { onViewPatient(appointment.patientId) }
             )
         }
     }
@@ -192,7 +195,8 @@ fun DoctorAppointmentCard(
     appointment: Appointment,
     onAccept: () -> Unit,
     onReject: () -> Unit,
-    onViewDetails: () -> Unit
+    onViewDetails: () -> Unit,
+    onViewPatient: () -> Unit
 ) {
     val dateFormatter = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
     val timeFormatter = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
@@ -220,11 +224,22 @@ fun DoctorAppointmentCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = appointment.patientName,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
+                    TextButton(
+                        onClick = onViewPatient,
+                        contentPadding = PaddingValues(0.dp)
+                    ) {
+                        Text(
+                            text = appointment.patientName,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Icon(
+                            imageVector = Icons.Default.ArrowForward,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                     Text(
                         text = appointment.serviceName,
                         style = MaterialTheme.typography.bodyMedium,
@@ -342,7 +357,8 @@ fun AppointmentDetailsDialog(
     appointment: Appointment,
     onDismiss: () -> Unit,
     onAccept: () -> Unit,
-    onReject: () -> Unit
+    onReject: () -> Unit,
+    onViewPatient: () -> Unit
 ) {
     val dateFormatter = remember { SimpleDateFormat("dd MMM yyyy 'at' HH:mm", Locale.getDefault()) }
 
@@ -351,7 +367,30 @@ fun AppointmentDetailsDialog(
         title = { Text("Appointment Details") },
         text = {
             Column {
-                DetailRow("Patient", appointment.patientName)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Patient: ",
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    TextButton(
+                        onClick = {
+                            onViewPatient()
+                            onDismiss()
+                        },
+                        contentPadding = PaddingValues(0.dp)
+                    ) {
+                        Text(appointment.patientName)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Icon(
+                            imageVector = Icons.Default.ArrowForward,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+                }
                 Spacer(modifier = Modifier.height(8.dp))
                 DetailRow("Service", appointment.serviceName)
                 Spacer(modifier = Modifier.height(8.dp))

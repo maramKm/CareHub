@@ -117,14 +117,13 @@ class PatientViewModel @Inject constructor(
         }
     }
 
-    // ✅ SIMPLIFIED: Removed confirmAppointment - no longer needed
     fun createAppointment(appointment: Appointment, onSuccess: (Appointment) -> Unit) {
         viewModelScope.launch {
             _loading.value = true
             try {
                 val newAppointment = repository.createAppointment(appointment)
                 onSuccess(newAppointment)
-                loadAppointments() // Refresh appointments list
+                loadAppointments()
             } catch (e: Exception) {
                 _error.value = e.localizedMessage ?: "Failed to create appointment"
             } finally {

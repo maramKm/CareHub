@@ -10,6 +10,7 @@ import javax.inject.Singleton
 class FirebaseAuthDataSource @Inject constructor(
     private val auth: FirebaseAuth
 ) {
+
     suspend fun login(email: String, password: String): AuthResult =
         auth.signInWithEmailAndPassword(email, password).await()
 

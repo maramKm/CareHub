@@ -14,6 +14,9 @@ sealed class Route(val route: String) {
     object BookAppointment : Route("book_appointment/{serviceId}") {
         fun createRoute(serviceId: String) = "book_appointment/$serviceId"
     }
+    object PatientProfile : Route("patient_profile/{patientId}") {
+        fun createRoute(patientId: String) = "patient_profile/$patientId"
+    }
 
     // Doctor (future)
     object DoctorHome : Route("doctor_home")

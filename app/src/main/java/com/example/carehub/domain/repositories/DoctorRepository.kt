@@ -10,6 +10,7 @@ interface DoctorRepository {
     suspend fun updateService(service: Service): Service
     suspend fun deleteService(serviceId: String): Boolean
     suspend fun getDoctorStats(doctorId: String): DoctorStats
+    suspend fun getPatientById(patientId: String): User?
 
 }
 

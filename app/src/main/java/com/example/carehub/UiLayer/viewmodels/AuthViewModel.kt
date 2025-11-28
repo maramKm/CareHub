@@ -24,16 +24,12 @@ class AuthViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState
 
-    private val _navigationEvent = MutableSharedFlow<NavigationDestination>()
-    val navigationEvent = _navigationEvent.asSharedFlow()
-
     fun login(email: String, password: String) {
         viewModelScope.launch {
             _uiState.value = AuthUiState(loading = true)
             try {
                 val user = loginUseCase(email, password)
                 _uiState.value = AuthUiState(user = user, success = true)
-                _navigationEvent.emit(NavigationDestination.Home(user.role))
             } catch (e: Exception) {
                 _uiState.value = AuthUiState(error = e.message ?: "Login failed")
             }
@@ -47,7 +43,6 @@ class AuthViewModel @Inject constructor(
             try {
                 val user = registerUseCase(fullName, email, password, role)
                 _uiState.value = AuthUiState(user = user, success = true)
-                _navigationEvent.emit(NavigationDestination.Home(user.role))
             } catch (e: Exception) {
                 _uiState.value = AuthUiState(error = e.message ?: "Registration failed")
             }

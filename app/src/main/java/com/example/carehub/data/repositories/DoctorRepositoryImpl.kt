@@ -5,6 +5,7 @@ import com.example.carehub.domain.models.Appointment
 import com.example.carehub.domain.models.Service
 import com.example.carehub.domain.repositories.DoctorRepository
 import com.example.carehub.domain.models.DoctorStats
+import com.example.carehub.domain.models.User
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -48,5 +49,9 @@ class DoctorRepositoryImpl @Inject constructor(
             rejectedAppointments = appointments.count { it.status == "rejected" },
             totalServices = services.size
         )
+    }
+
+    override suspend fun getPatientById(patientId: String): User? {
+        return firestore.getPatientById(patientId)
     }
 }

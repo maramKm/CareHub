@@ -280,4 +280,18 @@ class FirestoreService @Inject constructor(
             throw e
         }
     }
+    suspend fun getPatientById(patientId: String): User? {
+        return try {
+            val doc = firestore.collection("users")
+                .document(patientId)
+                .get()
+                .await()
+
+            if (!doc.exists()) return null
+            doc.toObject(User::class.java)?.copy(uid = patientId)
+        } catch (e: Exception) {
+            Log.e("FirestoreService", "Error getting patient: ${e.message}")
+            null
+        }
+    }
 }

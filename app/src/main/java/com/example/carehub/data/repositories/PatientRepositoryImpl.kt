@@ -75,11 +75,22 @@ class PatientRepositoryImpl @Inject constructor(
     // APPOINTMENTS
     // --------------------
     override suspend fun createAppointment(appointment: Appointment): Appointment {
+        // Fetch patient name if not provided
+        var patientName = appointment.patientName
+        if (patientName.isNullOrEmpty()) {
+            val userSnap = firestore.collection("users")
+                .document(appointment.patientId)
+                .get()
+                .await()
+
+            patientName = userSnap.getString("displayName") ?: ""
+        }
+
         val docRef = firestore.collection("appointments").document()
 
         val data = mapOf(
             "patientId" to appointment.patientId,
-            "patientName" to appointment.patientName,
+            "patientName" to patientName,  // ✅ Use fetched value
             "doctorId" to appointment.doctorId,
             "doctorName" to appointment.doctorName,
             "serviceId" to appointment.serviceId,
@@ -95,7 +106,11 @@ class PatientRepositoryImpl @Inject constructor(
         val snap = docRef.get().await()
         val createdAt = snap.getTimestamp("createdAt")?.toDate() ?: Date()
 
-        return appointment.copy(id = docRef.id, createdAt = createdAt)
+        return appointment.copy(
+            id = docRef.id,
+            createdAt = createdAt,
+            patientName = patientName  // ✅ Return fetched value
+        )
     }
 
     override suspend fun getAppointmentsForPatient(patientId: String): List<Appointment> {
